@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-IoT Kits</title>
+    <!-- CSS File Link -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- 1. HEADER SECTION -->
+    <header class="header">
+        <div class="logo-area" onclick="showCategories()" title="Home par jayein">
+            <img src="assests/logo.png" alt="SimuSoft Logo">
+        </div>
+        <div class="header-content">
+            <h1>AI-IoT Kits</h1>
+            <p>Explore practical experiments using Arduino, ESP and Raspberry Pi</p>
+        </div>
+    </header>
+
+    <!-- 2. TOP NAVIGATION / BACK BUTTON -->
+    <nav class="top-nav" id="top-nav">
+        <div class="nav-container">
+            <ul class="breadcrumb-list">
+                <li><a onclick="showCategories()">Home</a></li>
+                <li class="separator">/</li>
+                <li class="active" id="breadcrumb-title">Category</li>
+            </ul>
+            <button class="back-btn" onclick="goBack()">← Back</button>
+        </div>
+    </nav>
+
+    <!-- 3. MAIN CONTENT CONTAINER -->
+    <main class="container">
+
+        <!-- SCREEN 1: CATEGORIES (HOME VIEW) -->
+        <section id="home-view">
+            <div class="intro">
+                <h2>Experiment Categories</h2>
+            </div>
+            <!-- Dynamic cards yaha bante hain -->
+            <div class="experiment-grid" id="category-grid"></div>
+        </section>
+
+        <!-- SCREEN 2: EXPERIMENTS LIST (CATEGORY VIEW) -->
+        <section id="category-view" style="display: none;">
+            <div class="intro">
+                <h2 id="category-title">Category Experiments</h2>
+                <p id="category-desc">Select an experiment to view details.</p>
+            </div>
+
+            <!-- Live Search Input -->
+            <div class="filter-bar">
+                <input type="text" id="search-input" class="search-input" placeholder="🔍 Search experiments by title or number..." oninput="searchExperiments()">
+            </div>
+
+            <!-- Dynamic experiment cards yaha bante hain -->
+            <div class="category-experiments-grid" id="experiments-grid"></div>
+        </section>
+
+        <!-- SCREEN 3: SINGLE EXPERIMENT DETAIL VIEW -->
+        <section id="detail-view" style="display: none;">
+            <!-- Detailed Lab Manual yaha render hota hai -->
+            <div class="experiment-detail-view" id="detail-container"></div>
+        </section>
+
+    </main>
+
+    <!-- 4. FOOTER SECTION -->
+    <!-- <footer>
+        <strong>IoT Experiments</strong>
+        <br>
+        Arduino • ESP • Raspberry Pi
+    </footer> -->
+
+    <!-- Easy & Simple JavaScript File -->
+    <script src="app.js"></script>
+</body>
+</html>

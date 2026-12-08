@@ -1,0 +1,85 @@
+{
+    "id": 1,
+    "experimentNumber": "Exp No. 1",
+    "title": "Ultrasonic Water Tank Level Indicator",
+    "platform": "Arduino",
+    "category": "Exploration Kit",
+    "sourceUrl": "https://simusofttech.github.io/IoT-New-Experiments/Arduino Experiments/Ultrasonic Water Tank Level Indicator/index.html",
+    
+    "aim": "To design and develop an Ultrasonic Water Tank Level Indicator using Arduino UNO, an HC-SR04 ultrasonic sensor and four LEDs. The experiment measures the distance between the sensor and the water surface to calculate the current water level.",
+    "about": "The Ultrasonic Water Tank Level Indicator demonstrates how Arduino UNO can estimate the water level in a tank without directly placing the measurement sensor inside the liquid...",
+    "components": [
+    {
+        "name": "Arduino UNO R3",
+        "quantity": "1",
+        "description": "Reads echo pulse width, performs distance and level calculations, controls LED threshold outputs, and streams data over USB Serial.",
+        "image": "Arduino UNO.png",
+        "imageUrl": "https://simusofttech.github.io/IoT-New-Experiments/Arduino%20Experiments/Ultrasonic%20Water%20Tank%20Level%20Indicator/Arduino%20UNO.png"
+    },
+    {
+        "name": "HC-SR04 Ultrasonic Sensor",
+        "quantity": "1",
+        "description": "Emits 40kHz ultrasonic burst and returns a HIGH pulse proportional to round-trip echo time.",
+        "image": "HC-SR04.png",
+        "imageUrl": "https://simusofttech.github.io/IoT-New-Experiments/Arduino%20Experiments/Ultrasonic%20Water%20Tank%20Level%20Indicator/HC-SR04.png"
+    },
+    {
+        "name": "LEDs (Green, Yellow, Orange, Red)",
+        "quantity": "4",
+        "description": "Indicate 25%, 50%, 75%, and 100% water levels.",
+        "image": "LEDs.png",
+        "imageUrl": "https://simusofttech.github.io/IoT-New-Experiments/Arduino%20Experiments/Ultrasonic%20Water%20Tank%20Level%20Indicator/LEDs.png"
+    }
+    ],
+    "connections": {
+    "summary": "HC-SR04 VCC connects to 5V, GND to GND, TRIG to Pin 9, ECHO to Pin 10. LEDs connect to Pins 2, 3, 4, 5 with 220 ohm resistors.",
+    "tables": [
+        [
+        { "Sensor Terminal": "VCC", "Arduino Connection": "5V", "Description": "Power supply" },
+        { "Sensor Terminal": "GND", "Arduino Connection": "GND", "Description": "Ground reference" },
+        { "Sensor Terminal": "TRIG", "Arduino Connection": "Pin 9", "Description": "Trigger output pulse" },
+        { "Sensor Terminal": "ECHO", "Arduino Connection": "Pin 10", "Description": "Echo input pulse" }
+        ]
+    ]
+    },
+    "circuit": {
+    "image": "Ultrasonic_Water_Tank_Circuit.png",
+    "imageUrl": "https://simusofttech.github.io/IoT-New-Experiments/Arduino%20Experiments/Ultrasonic%20Water%20Tank%20Level%20Indicator/Ultrasonic_Water_Tank_Circuit.png",
+    "alt": "Ultrasonic Water Tank Level Indicator Circuit Diagram",
+    "description": "Circuit schematic showing HC-SR04 and 4 LEDs wired to the Arduino UNO."
+    },
+    "working": {
+    "flowchart": [
+        "Arduino UNO Starts",
+        "Initialize HC-SR04 and Four LED Pins",
+        "Send 10us HIGH Pulse on TRIG Pin",
+        "Measure Echo Return Duration with pulseIn()",
+        "Calculate Distance = (Duration * 0.034) / 2",
+        "Calculate Water Level = Tank Height - Distance",
+        "Update LED Indicator Outputs",
+        "Print Level and Percentage to Serial Monitor"
+    ],
+    "description": "The HC-SR04 sensor sends high-frequency sound waves. The time taken for the echo to return is measured to determine distance..."
+    },
+    "procedure": [
+    "Arrange Arduino UNO, HC-SR04 sensor, four LEDs, 220 ohm resistors, breadboard and jumper wires.",
+    "Connect HC-SR04 VCC to 5V and GND to Arduino GND.",
+    "Connect HC-SR04 TRIG pin to Arduino digital pin 9.",
+    "Connect HC-SR04 ECHO pin to Arduino digital pin 10.",
+    "Place 4 LEDs on the breadboard and connect anodes to pins 2, 3, 4, 5 with 220 ohm resistors.",
+    "Upload the sketch to Arduino UNO and open the Serial Monitor at 9600 baud."
+    ],
+    "code": {
+    "filename": "Ultrasonic_Water_Tank_Level_Indicator.ino",
+    "language": "cpp",
+    "sourceCode": "// Ultrasonic Water Tank Level Indicator\nconst int trigPin = 9;\nconst int echoPin = 10;\nconst int led1 = 2;\nconst int led2 = 3;\nconst int led3 = 4;\nconst int led4 = 5;\nconst float tankHeight = 100.0;\nlong duration;\nfloat distance;\nfloat waterLevel;\n\nvoid setup() {\n  pinMode(trigPin, OUTPUT);\n  pinMode(echoPin, INPUT);\n  pinMode(led1, OUTPUT);\n  pinMode(led2, OUTPUT);\n  pinMode(led3, OUTPUT);\n  pinMode(led4, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  digitalWrite(trigPin, LOW);\n  delayMicroseconds(2);\n  digitalWrite(trigPin, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(trigPin, LOW);\n  duration = pulseIn(echoPin, HIGH);\n  distance = duration * 0.034 / 2;\n  waterLevel = tankHeight - distance;\n  // LED logic & Serial output...\n  delay(500);\n}"
+    },
+    "output": "The Serial Monitor displays real-time distance in cm, calculated water level, and percentage. As the level rises, LEDs illuminate progressively (25%, 50%, 75%, 100%).",
+    "result": "The Ultrasonic Water Tank Level Indicator accurately monitors tank level and displays status through both Serial output and 4-stage visual LED indicators.",
+    "learn": [
+    "Interfacing an HC-SR04 ultrasonic sensor with Arduino UNO.",
+    "Calculating distance from speed of sound using pulseIn().",
+    "Implementing multi-level threshold logic using LEDs.",
+    "Real-time serial telemetry and calibration."
+    ]
+}

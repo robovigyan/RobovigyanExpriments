@@ -1,0 +1,139 @@
+{
+  "id": 1,
+  "experimentNumber": "Exp No. 1",
+  "title": "IoT Machine Condition Monitor",
+  "platform": "ESP32",
+  "category": "Camera Coding Kit",
+  "sourceUrl": "https://simusofttech.github.io/IoT-New-Experiments/ESP32 CAM Experiments/ESP32 IoT Machine Condition Monitor/index.html",
+  
+  "aim": "To design an IoT-based Machine Condition Monitor using an ESP32 DevKitC, two simulated vibration inputs, a DHT22 temperature sensor, an OLED display, a relay module, a buzzer and a red fault LED. The experiment identifies excessive vibration or temperature conditions and automatically changes the machine status to FAULT.",
+
+  "about": "Machine condition monitoring is used to observe important operating parameters and identify abnormal conditions. This experiment uses an ESP32 DevKitC board to read two push buttons as simulated vibration triggers alongside a DHT22 temperature sensor. When normal, the machine status is NORMAL, the relay is energized, and alarms remain off. When vibration is detected or temperature reaches 50°C, the system trips to FAULT, sounds the buzzer, turns on the red fault LED, and updates the OLED display.",
+
+  "components": [
+    {
+      "name": "ESP32 DevKitC (×1)",
+      "quantity": "1",
+      "description": "Main controller for reading vibration inputs, temperature, and driving outputs.",
+      "image": "ESP32 Development Board.png",
+      "imageUrl": "https://simusofttech.github.io/IoT-New-Experiments/ESP32%20CAM%20Experiments/ESP32%20IoT%20Machine%20Condition%20Monitor/ESP32%20Development%20Board.png"
+    },
+    {
+      "name": "Push Button (×2)",
+      "quantity": "2",
+      "description": "Used as simulated vibration sensor inputs.",
+      "image": "Push Button.png",
+      "imageUrl": "https://simusofttech.github.io/IoT-New-Experiments/ESP32%20CAM%20Experiments/ESP32%20IoT%20Machine%20Condition%20Monitor/Push%20Button.png"
+    },
+    {
+      "name": "DHT22 Sensor (×1)",
+      "quantity": "1",
+      "description": "Measures operating temperature for the 50°C fault threshold.",
+      "image": "DHT22 Temperature Humidity Sensor.png",
+      "imageUrl": "https://simusofttech.github.io/IoT-New-Experiments/ESP32%20CAM%20Experiments/ESP32%20IoT%20Machine%20Condition%20Monitor/DHT22%20Temperature%20Humidity%20Sensor.png"
+    },
+    {
+      "name": "SSD1306 0.96 inch I2C OLED Display (×1)",
+      "quantity": "1",
+      "description": "Visual dashboard showing live temperature, vibration status, and machine health.",
+      "image": "OLED Display.png",
+      "imageUrl": "https://simusofttech.github.io/IoT-New-Experiments/ESP32%20CAM%20Experiments/ESP32%20IoT%20Machine%20Condition%20Monitor/OLED%20Display.png"
+    },
+    {
+      "name": "5V Single Channel Relay Module (×1)",
+      "quantity": "1",
+      "description": "Controls external machine contactor power circuits.",
+      "image": "Relay Module.png",
+      "imageUrl": "https://simusofttech.github.io/IoT-New-Experiments/ESP32%20CAM%20Experiments/ESP32%20IoT%20Machine%20Condition%20Monitor/Relay%20Module.png"
+    },
+    {
+      "name": "Active 5V Buzzer (×1)",
+      "quantity": "1",
+      "description": "Acoustic audible warning during fault conditions.",
+      "image": "Buzzer.png",
+      "imageUrl": "https://simusofttech.github.io/IoT-New-Experiments/ESP32%20CAM%20Experiments/ESP32%20IoT%20Machine%20Condition%20Monitor/Buzzer.png"
+    },
+    {
+      "name": "Red LED (×1)",
+      "quantity": "1",
+      "description": "Visual indicator for FAULT condition.",
+      "image": "Red LED.png",
+      "imageUrl": "https://simusofttech.github.io/IoT-New-Experiments/ESP32%20CAM%20Experiments/ESP32%20IoT%20Machine%20Condition%20Monitor/Red%20LED.png"
+    }
+  ],
+
+  "connections": {
+    "summary": "Push buttons connected to GPIO18 and GPIO19 with internal pull-up. DHT22 on GPIO4. OLED display on I2C (SDA=GPIO21, SCL=GPIO22). Relay on GPIO23, Buzzer on GPIO25, Red LED on GPIO26.",
+    "tables": [
+      [
+        { "Component": "Vibration Button 1", "Connection": "Signal terminal", "ESP32 Pin": "GPIO18" },
+        { "Component": "Vibration Button 1", "Connection": "Other terminal", "ESP32 Pin": "GND" },
+        { "Component": "Vibration Button 2", "Connection": "Signal terminal", "ESP32 Pin": "GPIO19" },
+        { "Component": "Vibration Button 2", "Connection": "Other terminal", "ESP32 Pin": "GND" }
+      ],
+      [
+        { "Component": "DHT22 Sensor", "Connection": "VCC", "ESP32 Pin": "3V3 / 5V" },
+        { "Component": "DHT22 Sensor", "Connection": "Data", "ESP32 Pin": "GPIO4" },
+        { "Component": "DHT22 Sensor", "Connection": "GND", "ESP32 Pin": "GND" }
+      ],
+      [
+        { "Component": "SSD1306 OLED", "Connection": "SDA", "ESP32 Pin": "GPIO21" },
+        { "Component": "SSD1306 OLED", "Connection": "SCL", "ESP32 Pin": "GPIO22" }
+      ],
+      [
+        { "Component": "Relay Module", "Connection": "IN", "ESP32 Pin": "GPIO23" },
+        { "Component": "Active Buzzer", "Connection": "Positive", "ESP32 Pin": "GPIO25" },
+        { "Component": "Red Fault LED", "Connection": "Anode (+ resistor)", "ESP32 Pin": "GPIO26" }
+      ]
+    ]
+  },
+
+  "circuit": {
+    "image": "ESP32 IoT Machine Condition Monitor Circuit.png",
+    "imageUrl": "https://simusofttech.github.io/IoT-New-Experiments/ESP32%20CAM%20Experiments/ESP32%20IoT%20Machine%20Condition%20Monitor/ESP32%20IoT%20Machine%20Condition%20Monitor%20Circuit.png",
+    "alt": "ESP32 IoT Machine Condition Monitor Circuit Diagram",
+    "description": "Wiring diagram demonstrating ESP32 connected to DHT22, dual vibration buttons, I2C OLED display, relay, buzzer, and LED."
+  },
+
+  "working": {
+    "flowchart": [
+      "ESP32 Boots & Configures GPIO Pins",
+      "Initialize I2C OLED Display & DHT22",
+      "Read Simulated Vibration 1 (GPIO18) & 2 (GPIO19)",
+      "Read Temperature from DHT22 Sensor (GPIO4)",
+      "Check: (Vib1 == LOW || Vib2 == LOW || Temp >= 50°C)?",
+      "IF YES -> Set Status to FAULT, Turn ON Buzzer & Red LED, De-energize Relay",
+      "IF NO -> Set Status to NORMAL, Turn OFF Alarms, Energize Relay",
+      "Update OLED Screen & Send Telemetry via Serial Monitor"
+    ],
+    "description": "The ESP32 continuously polls sensor values. Active-low buttons simulate vibration anomalies. If any safety boundary is violated, the safety relay opens to stop machinery while visual and audio alarms activate."
+  },
+
+  "procedure": [
+    "Arrange ESP32 DevKitC, two push buttons, DHT22, SSD1306 OLED, relay module, buzzer, red LED, 220 ohm resistor, breadboard and jumper wires.",
+    "Connect the first push button between GPIO18 and GND.",
+    "Connect the second push button between GPIO19 and GND.",
+    "Connect DHT22 VCC to 3.3V, GND to GND, and Data pin to GPIO4.",
+    "Connect SSD1306 OLED SDA to GPIO21 and SCL to GPIO22.",
+    "Connect relay module input to GPIO23, buzzer positive to GPIO25, and red LED to GPIO26 through a 220 ohm resistor.",
+    "Flash the sketch using Arduino IDE with the ESP32 board package installed.",
+    "Observe normal operating conditions on the OLED, then press a button or heat the DHT22 to trigger the FAULT condition."
+  ],
+
+  "code": {
+    "filename": "ESP32_IoT_Machine_Condition_Monitor.ino",
+    "language": "cpp",
+    "sourceCode": "#include <Wire.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_SSD1306.h>\n#include <DHT.h>\n\n#define VIBRATION1_PIN 18\n#define VIBRATION2_PIN 19\n#define DHT_PIN 4\n#define DHT_TYPE DHT22\n#define RELAY_PIN 23\n#define BUZZER_PIN 25\n#define FAULT_LED_PIN 26\n#define TEMP_THRESHOLD 50.0\n\nAdafruit_SSD1306 display(128, 64, &Wire, -1);\nDHT dht(DHT_PIN, DHT_TYPE);\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(VIBRATION1_PIN, INPUT_PULLUP);\n  pinMode(VIBRATION2_PIN, INPUT_PULLUP);\n  pinMode(RELAY_PIN, OUTPUT);\n  pinMode(BUZZER_PIN, OUTPUT);\n  pinMode(FAULT_LED_PIN, OUTPUT);\n  dht.begin();\n  display.begin(SSD1306_SWITCHCAPVCC, 0x3C);\n}\n\nvoid loop() {\n  bool vib1 = digitalRead(VIBRATION1_PIN) == LOW;\n  bool vib2 = digitalRead(VIBRATION2_PIN) == LOW;\n  float temp = dht.readTemperature();\n  bool fault = vib1 || vib2 || (temp >= TEMP_THRESHOLD);\n\n  digitalWrite(RELAY_PIN, fault ? LOW : HIGH);\n  digitalWrite(BUZZER_PIN, fault ? HIGH : LOW);\n  digitalWrite(FAULT_LED_PIN, fault ? HIGH : LOW);\n  // OLED and Serial output logic...\n  delay(500);\n}"
+  },
+
+  "output": "Temperature: 28.5 C | Vibration 1: OK | Vibration 2: OK | Machine: NORMAL | Relay: ON | Buzzer: OFF\nWhen button 1 is pressed:\nTemperature: 28.5 C | Vibration 1: HIGH | Vibration 2: OK | Machine: FAULT | Relay: OFF | Buzzer: ON | LED: ON",
+
+  "result": "The ESP32 IoT Machine Condition Monitor successfully demonstrates combined environmental and mechanical fault protection with sub-second trip response.",
+
+  "learn": [
+    "Using ESP32 DevKitC for multi-sensor industrial monitoring.",
+    "Interfacing I2C OLED screens and DHT22 digital temperature sensors.",
+    "Using internal pull-up resistors (INPUT_PULLUP) for active-low digital triggers.",
+    "Implementing fail-safe industrial relay interlocking logic."
+  ]
+}

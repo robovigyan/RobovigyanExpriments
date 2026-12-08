@@ -1,0 +1,113 @@
+{
+  "id": 1,
+  "experimentNumber": "Exp No. 1",
+  "title": "AI Package Inspection System",
+  "platform": "Raspberry Pi",
+  "category": "AI Innovation Kit",
+  "sourceUrl": "https://simusofttech.github.io/IoT-New-Experiments/R-Pi Experiments/AI Package Inspection System/index.html",
+
+  "aim": "To develop a Raspberry Pi-based AI Package Inspection System using a Raspberry Pi 4 Model B, USB camera, YOLO11 ONNX model and two SG90 servo motors for automatic package classification and sorting. The experiment detects good packages, damaged packages and packages without labels, then performs suitable PASS or REJECT actions.",
+
+  "about": "The AI Package Inspection System uses computer vision and an object-detection model to identify package conditions on simulated conveyor lines. The Raspberry Pi 4 Model B captures live video, runs an optimized YOLO11 ONNX model in real time, and controls two SG90 servo motors: one rejects damaged packages, while the second rejects packages missing barcodes/labels. An integrated Flask web interface streams the inspection camera feed and live inspection metrics.",
+
+  "components": [
+    {
+      "name": "Raspberry Pi 4 Model B (×1)",
+      "quantity": "1",
+      "description": "Main edge-AI computing board running OpenCV, ONNX inference, Flask web server, and GPIO servo control.",
+      "image": "Raspberry Pi 4 Model B.png",
+      "imageUrl": "https://simusofttech.github.io/IoT-New-Experiments/R-Pi%20Experiments/AI%20Package%20Inspection%20System/Raspberry%20Pi%204%20Model%20B.png"
+    },
+    {
+      "name": "USB Webcam / Camera (×1)",
+      "quantity": "1",
+      "description": "Captures optical frames of moving packages for classification.",
+      "image": "USB Camera.png",
+      "imageUrl": "https://simusofttech.github.io/IoT-New-Experiments/R-Pi%20Experiments/AI%20Package%20Inspection%20System/USB%20Camera.png"
+    },
+    {
+      "name": "SG90 Micro Servo Motor (×2)",
+      "quantity": "2",
+      "description": "Drives mechanical deflection arms for separating rejected packages.",
+      "image": "Servo Motor.png",
+      "imageUrl": "https://simusofttech.github.io/IoT-New-Experiments/R-Pi%20Experiments/AI%20Package%20Inspection%20System/Servo%20Motor.png"
+    },
+    {
+      "name": "5V 3A Power Supply (×1)",
+      "quantity": "1",
+      "description": "Dedicated power supply ensuring sufficient current during inference and servo movement.",
+      "image": "Power Supply.png",
+      "imageUrl": "https://simusofttech.github.io/IoT-New-Experiments/R-Pi%20Experiments/AI%20Package%20Inspection%20System/Power%20Supply.png"
+    },
+    {
+      "name": "Female-to-Male Jumper Wires (×1)",
+      "quantity": "1",
+      "description": "Connects servo PWM control lines directly to the 40-pin GPIO header.",
+      "image": "Jumper Wires.png",
+      "imageUrl": "https://simusofttech.github.io/IoT-New-Experiments/R-Pi%20Experiments/AI%20Package%20Inspection%20System/Jumper%20Wires.png"
+    }
+  ],
+
+  "connections": {
+    "summary": "USB camera plugged into blue USB 3.0 port. Damage Servo PWM connected to GPIO18 (Pin 12). No-Label Servo PWM connected to GPIO19 (Pin 35). Servo VCC to 5V (Pin 2/4), GND to GND (Pin 6).",
+    "tables": [
+      [
+        { "Component": "USB Camera", "Pin / Function": "USB Port", "Raspberry Pi Connection": "USB 3.0 (Blue Port)" },
+        { "Component": "Damage Reject Servo", "Pin / Function": "PWM Signal", "Raspberry Pi Connection": "GPIO18 (Pin 12)" },
+        { "Component": "Damage Reject Servo", "Pin / Function": "Power VCC", "Raspberry Pi Connection": "5V (Pin 2)" },
+        { "Component": "Damage Reject Servo", "Pin / Function": "Ground", "Raspberry Pi Connection": "GND (Pin 6)" },
+        { "Component": "No-Label Reject Servo", "Pin / Function": "PWM Signal", "Raspberry Pi Connection": "GPIO19 (Pin 35)" },
+        { "Component": "No-Label Reject Servo", "Pin / Function": "Power VCC", "Raspberry Pi Connection": "5V (Pin 4)" },
+        { "Component": "No-Label Reject Servo", "Pin / Function": "Ground", "Raspberry Pi Connection": "GND (Pin 9)" }
+      ]
+    ]
+  },
+
+  "circuit": {
+    "image": "AI Package Inspection System Circuit.png",
+    "imageUrl": "https://simusofttech.github.io/IoT-New-Experiments/R-Pi%20Experiments/AI%20Package%20Inspection%20System/AI%20Package%20Inspection%20System%20Circuit.png",
+    "alt": "AI Package Inspection System Circuit Diagram",
+    "description": "Wiring schematic illustrating Raspberry Pi 4 Model B connected to dual SG90 servos and a USB camera module."
+  },
+
+  "working": {
+    "flowchart": [
+      "Raspberry Pi Boots & Starts Flask Server",
+      "Load YOLO11 ONNX Model with OpenCV DNN",
+      "Open USB Camera Stream at 640x480 @ 30 FPS",
+      "Run Inference on Frame: Detect [Good, Damaged, No-Label]",
+      "CASE 'Good': Status = PASS, Servos Remain at 0°",
+      "CASE 'Damaged': Status = REJECT, Sweep Servo 1 to 90° for 1.5s",
+      "CASE 'No-Label': Status = REJECT, Sweep Servo 2 to 90° for 1.5s",
+      "Stream Annotated Video & Update Pass/Fail Counts on Web Dashboard"
+    ],
+    "description": "Frames captured by the webcam are resized and normalized for YOLO11. Detected bounding boxes and class probabilities determine GPIO actuation commands sent to the servos to redirect defective packages."
+  },
+
+  "procedure": [
+    "Connect the USB webcam to one of the Raspberry Pi 4 Model B USB 3.0 ports.",
+    "Wire the SG90 servos to 5V, GND, and GPIO18 & GPIO19.",
+    "Ensure OpenCV, Flask, and onnxruntime are installed on Raspberry Pi OS.",
+    "Place the YOLO11 model weights file in the project folder.",
+    "Run `python3 camera_web.py` in the terminal.",
+    "Open a browser on any local device at `http://<RASPBERRY_PI_IP>:5000` to view the live inspection dashboard.",
+    "Present packages with different conditions in front of the lens to test sorting."
+  ],
+
+  "code": {
+    "filename": "camera_web.py",
+    "language": "python",
+    "sourceCode": "import cv2\nimport time\nimport RPi.GPIO as GPIO\nfrom flask import Flask, render_template, Response\n\nSERVO_DAMAGE = 18\nSERVO_NOLABEL = 19\n\nGPIO.setmode(GPIO.BCM)\nGPIO.setup(SERVO_DAMAGE, GPIO.OUT)\nGPIO.setup(SERVO_NOLABEL, GPIO.OUT)\npwm_dmg = GPIO.PWM(SERVO_DAMAGE, 50)\npwm_lbl = GPIO.PWM(SERVO_NOLABEL, 50)\npwm_dmg.start(0)\npwm_lbl.start(0)\n\nnet = cv2.dnn.readNet('yolo11n.onnx')\ncap = cv2.VideoCapture(0)\napp = Flask(__name__)\n\ndef trigger_reject(pwm):\n    pwm.ChangeDutyCycle(7.5) # 90 degrees\n    time.sleep(1.5)\n    pwm.ChangeDutyCycle(2.5) # Reset to 0\n    time.sleep(0.5)\n    pwm.ChangeDutyCycle(0)\n\n# Flask streaming routes and inference loop..."
+  },
+
+  "output": "The Flask dashboard (port 5000) displays a live 30 FPS camera feed with colored bounding boxes around detected packages: Green (Good - PASS), Red (Damaged - REJECT), and Amber (No Label - REJECT). Real-time inspection statistics show: Total Inspected, Pass Count, Reject Count, and Classification Confidence.",
+
+  "result": "The AI Package Inspection System proves that edge-AI with lightweight YOLO ONNX models can reliably perform automated industrial quality control and sorting on a compact Raspberry Pi 4 platform.",
+
+  "learn": [
+    "Deploying YOLO object detection models on Raspberry Pi.",
+    "Accelerating neural network inference using ONNX runtime and OpenCV DNN.",
+    "PWM duty-cycle control for micro servo angular deflection.",
+    "Building full-stack real-time web telemetry interfaces with Flask."
+  ]
+}
